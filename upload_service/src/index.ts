@@ -32,18 +32,19 @@ const git = simpleGit();
 
 app.post("/deploy",  async(req, res)=>{
     const {repoUrl} = req.body;
+    const {id }= req.body;
     if(!repoUrl){
         return res.json({message:"github repo link is required"});
     }
     
-    const id = generate();
+    // const id = generate();
     
     //use this absolute path 
     const response = await git.clone(repoUrl, path.join(__dirname, `./output/${id}`));
 
     // ['baljit/user/project/vercel/output/rnd123/app.tsx', ''];
     // Iterate over the array and upload one by one on s3
-    const files = getAllFiles(path.join(__dirname,`./output/${id}`));
+    const files = getAllFiles(path.join(__dirname,`./output/${id}`)); // it will take from the build directory(dist)
 
     //--------------------> promisify this when you are uploading file or user setTimeout
     files.forEach( async (file)=>{ 

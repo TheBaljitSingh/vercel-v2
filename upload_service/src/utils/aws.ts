@@ -27,14 +27,14 @@ class S3Service {
     try {
       const fileContent = fs.readFileSync(localFilePath);
 
+      console.log(fileName);
       const command = new PutObjectCommand({
         Bucket: this.bucketName,
-        Key: 'Notification/'+fileName, // S3 object key
+        Key: 'Notification/Test/'+fileName.replace(/\\/g,'/'), // S3 object key // replace \ char with /: for windlow local path
         Body: fileContent,
       });
 
       const response = await this.s3.send(command);
-
       console.log("Upload successful:", response);
       return response;
     } catch (error) {
