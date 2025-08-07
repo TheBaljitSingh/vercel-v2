@@ -20,10 +20,11 @@ const s3 = new S3({
 
 export async function downloadS3Folder(prefix: string){
     // 5d007/output
+    console.log("calling the downloads3 folder");
 
     const listCommand = new ListObjectsV2Command({
         Bucket:process.env.AWS_BUCKET_NAME!,
-        Prefix:prefix
+        Prefix:'Notification/Test'+prefix
     })
 
     const allFiles = await s3.send(listCommand);
@@ -33,11 +34,12 @@ export async function downloadS3Folder(prefix: string){
     // [output/as3f/index.html,output/asdf/index.html]
     const allPromise = (allFiles.Contents || []).map(async ({Key})=>{
         if(!Key) return;
-        console.log("key: ", Key);
+        console.log("key: ", Key); // Notification/Test/output/Id:{12267}/...files
         // /output/as3dfsc/app.ts
         // return new Promise<void>((resolve, reject)=>{
-        
-            const finalOutputPath = path.join(__dirname, Key); //dist/output/123jd3
+            const newKey = Key.replace("Notification/Test", ''); // using for custom s3 folder configuration slice upto Notification/Test
+            console.log("newKey", newKey);
+            const finalOutputPath = path.join(__dirname, newKey); //dist/output/123jd3
             console.log("finalOutputPath: ",finalOutputPath);
             const dirName = path.dirname(finalOutputPath);
             
@@ -72,7 +74,7 @@ export async function downloadS3Folder(prefix: string){
 }
 
 export async function copyFinalDist(id: string){
-    const folderPath = path.join(__dirname, `output/${id}/dist`);
+    const folderPath = path.join(__dirname, `../dist/output/${id}/dist`); // uploading the build on s3
     console.log("folder path"+folderPath);
     const allFiles = getAllFiles(folderPath);
     allFiles.forEach(file=>{
@@ -109,8 +111,8 @@ const uploadFile = (fileName: string, localFilePath: string)=> {
       const fileContent = fs.readFileSync(localFilePath);
 
       const command = new PutObjectCommand({
-        Bucket: process.env.bucketName,
-        Key: 'Notification/'+fileName, // S3 object key
+        Bucket: process.env.AWS_BUCKET_NAME,
+        Key: 'Notification/Test/'+fileName.replace(/\\/g,'/'), // S3 object key
         Body: fileContent,
       });
 

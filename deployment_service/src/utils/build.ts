@@ -9,11 +9,12 @@ import { dirname } from "path";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-
 //in future make this in contanarize
 export function buildProject(id: string){
     return new Promise((resolve)=>{
-        const child = exec(`cd ${path.join(__dirname, `output/${id}`)} && npm install && npm run`)
+        console.log("Printing the dirname", __dirname);
+        const child = exec(`cd ${path.join(__dirname, `../../dist/output/${id}`)} && npm install && npm run build`) 
+        //output/${id}/dist
 
         child.stdout?.on('data', function(data){
             console.log('stdout:'+data);

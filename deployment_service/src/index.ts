@@ -25,10 +25,11 @@ async function main(){
         }
 
         await downloadS3Folder(`/output/${id}`);
-        // await buildProject(id); // to use await use promise for better
-        // await copyFinalDist(id);
+        await buildProject(id); // to use await use promise for better
+        await copyFinalDist(id);
 
         await publisher.hSet("status", id, "deployed"); // maintaining status
+        console.log("deployed");
 
     }
 }
